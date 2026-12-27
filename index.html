@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -182,9 +183,60 @@ footer {
 const WORKER_URL =
   "https://lucky-grass-6a90.nirmalravi2808.workers.dev/";
 
+const STORAGE_KEY = "jabilli_chat_history_v1";
+
+let conversation = [];
+
+function saveHistory() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(conversation)
+    );
+  } catch (error) {
+    console.error("Could not save chat history:", error);
+  }
+}
+
+function loadHistory() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (saved) {
+      const parsed = JSON.parse(saved);
+
+      if (
+        Array.isArray(parsed) &&
+        parsed.every(item =>
+          item &&
+          ["user", "assistant"].includes(item.role) &&
+          typeof item.content === "string"
+        )
+      ) {
+        conversation = parsed;
+      }
+    }
+  } catch (error) {
+    console.error("Could not load chat history:", error);
+    conversation = [];
+  }
+
+  if (conversation.length > 0) {
+    document.getElementById("welcome").style.display = "none";
+
+    conversation.forEach(item => {
+      addMessage(
+        item.content,
+        item.role === "user" ? "user" : "bot"
+      );
+    });
+  }
+}
+
 async function sendMessage() {
   const input = document.getElementById("userInput");
   const button = document.getElementById("sendButton");
+
   const message = input.value.trim();
 
   if (!message || button.disabled) return;
@@ -195,7 +247,15 @@ async function sendMessage() {
   input.value = "";
   button.disabled = true;
 
-  const loading = addMessage("JABILLI is thinking...", "bot typing");
+  const loading = addMessage(
+    "JABILLI is thinking...",
+    "bot typing"
+  );
+
+  const pendingConversation = [
+    ...conversation,
+    { role: "user", content: message }
+  ];
 
   try {
     const response = await fetch(WORKER_URL, {
@@ -204,22 +264,30 @@ async function sendMessage() {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        message: message
+        messages: pendingConversation.slice(-20)
       })
     });
 
     const data = await response.json();
 
-    loading.remove();
-
     if (!response.ok) {
-      throw new Error(data.error || "Something went wrong.");
+      throw new Error(data.error || "Request failed.");
     }
 
-    addMessage(
-      data.reply || "I couldn't generate a response. Please try again.",
-      "bot"
-    );
+    if (!data.reply) {
+      throw new Error("No reply received.");
+    }
+
+    loading.remove();
+
+    addMessage(data.reply, "bot");
+
+    conversation = [
+      ...pendingConversation,
+      { role: "assistant", content: data.reply }
+    ];
+
+    saveHistory();
 
   } catch (error) {
     loading.remove();
@@ -245,6 +313,7 @@ function addMessage(text, type) {
   bubble.textContent = text;
 
   chat.appendChild(bubble);
+
   window.scrollTo(0, document.body.scrollHeight);
 
   return bubble;
@@ -256,6 +325,8 @@ document.getElementById("userInput")
     sendMessage();
   }
 });
+
+loadHistory();
 </script>
 
 </body>
