@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -82,6 +83,7 @@ main {
   max-width: 85%;
   line-height: 1.5;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .user {
@@ -92,6 +94,11 @@ main {
 .bot {
   background: #1c1c30;
   align-self: flex-start;
+}
+
+.typing {
+  color: #aaa;
+  font-style: italic;
 }
 
 .input-area {
@@ -124,6 +131,12 @@ main {
   background: linear-gradient(135deg,#9c55ff,#20d9e8);
   color: white;
   font-size: 20px;
+  cursor: pointer;
+}
+
+.input-area button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 footer {
@@ -160,29 +173,68 @@ footer {
   <input id="userInput"
     placeholder="Message JABILLI..."
     autocomplete="off">
-  <button onclick="sendMessage()">➤</button>
+  <button id="sendButton" onclick="sendMessage()">➤</button>
 </div>
 
 <footer>JABILLI AI · Version 1.0</footer>
 
 <script>
-function sendMessage() {
+const WORKER_URL =
+  "https://lucky-grass-6a90.nirmalravi2808.workers.dev/";
+
+async function sendMessage() {
   const input = document.getElementById("userInput");
+  const button = document.getElementById("sendButton");
   const message = input.value.trim();
 
-  if (!message) return;
+  if (!message || button.disabled) return;
 
   document.getElementById("welcome").style.display = "none";
 
   addMessage(message, "user");
   input.value = "";
+  button.disabled = true;
 
-  setTimeout(() => {
+  const loading = addMessage("JABILLI is thinking...", "bot typing");
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: message
+      })
+    });
+
+    const data = await response.json();
+
+    loading.remove();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Something went wrong.");
+    }
+
     addMessage(
-      "Hello! I'm JABILLI. My chat interface is ready! My AI brain is coming in the next development phase.",
+      data.reply || "I couldn't generate a response. Please try again.",
       "bot"
     );
-  }, 500);
+
+  } catch (error) {
+    loading.remove();
+
+    addMessage(
+      "Sorry! JABILLI is temporarily unavailable. Please try again.",
+      "bot"
+    );
+
+    console.error("JABILLI error:", error);
+
+  } finally {
+    button.disabled = false;
+    input.focus();
+  }
 }
 
 function addMessage(text, type) {
@@ -194,11 +246,15 @@ function addMessage(text, type) {
 
   chat.appendChild(bubble);
   window.scrollTo(0, document.body.scrollHeight);
+
+  return bubble;
 }
 
 document.getElementById("userInput")
 .addEventListener("keydown", function(event) {
-  if (event.key === "Enter") sendMessage();
+  if (event.key === "Enter") {
+    sendMessage();
+  }
 });
 </script>
 
