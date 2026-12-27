@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090914">
+<title>JABILLI AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #090914;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #28283c;
+}
+
+.logo {
+  width: 43px;
+  height: 43px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg,#9c55ff,#27d9e8);
+  font-size: 24px;
+  font-weight: bold;
+}
+
+header h2 { margin: 0; }
+header small { color: #aaa; }
+
+main {
+  max-width: 750px;
+  margin: auto;
+  padding: 25px 18px 110px;
+}
+
+.welcome {
+  text-align: center;
+  margin: 65px 0 35px;
+}
+
+.orb {
+  width: 85px;
+  height: 85px;
+  margin: auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#9c55ff,#20d9e8);
+  box-shadow: 0 0 35px #7549ff66;
+  display: grid;
+  place-items: center;
+  font-size: 40px;
+}
+
+.welcome h1 {
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.welcome p { color: #aaa; }
+
+#chat {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.message {
+  padding: 14px 17px;
+  border-radius: 17px;
+  max-width: 85%;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.user {
+  background: #7046c9;
+  align-self: flex-end;
+}
+
+.bot {
+  background: #1c1c30;
+  align-self: flex-start;
+}
+
+.input-area {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 15px;
+  background: #10101c;
+  display: flex;
+  justify-content: center;
+  gap: 9px;
+}
+
+.input-area input {
+  width: min(75%, 570px);
+  background: #222238;
+  border: 1px solid #41415c;
+  border-radius: 25px;
+  padding: 15px;
+  color: white;
+  outline: none;
+  font-size: 15px;
+}
+
+.input-area button {
+  width: 52px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#9c55ff,#20d9e8);
+  color: white;
+  font-size: 20px;
+}
+
+footer {
+  text-align: center;
+  color: #777;
+  font-size: 11px;
+  padding: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">J</div>
+  <div>
+    <h2>JABILLI AI</h2>
+    <small>Your personal AI assistant</small>
+  </div>
+</header>
+
+<main>
+  <section class="welcome" id="welcome">
+    <div class="orb">✦</div>
+    <h1>Hello, I'm JABILLI.</h1>
+    <p>Your own AI journey starts here.</p>
+    <p>What would you like to explore today?</p>
+  </section>
+
+  <div id="chat"></div>
+</main>
+
+<div class="input-area">
+  <input id="userInput"
+    placeholder="Message JABILLI..."
+    autocomplete="off">
+  <button onclick="sendMessage()">➤</button>
+</div>
+
+<footer>JABILLI AI · Version 1.0</footer>
+
+<script>
+function sendMessage() {
+  const input = document.getElementById("userInput");
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  document.getElementById("welcome").style.display = "none";
+
+  addMessage(message, "user");
+  input.value = "";
+
+  setTimeout(() => {
+    addMessage(
+      "Hello! I'm JABILLI. My chat interface is ready! My AI brain is coming in the next development phase.",
+      "bot"
+    );
+  }, 500);
+}
+
+function addMessage(text, type) {
+  const chat = document.getElementById("chat");
+  const bubble = document.createElement("div");
+
+  bubble.className = "message " + type;
+  bubble.textContent = text;
+
+  chat.appendChild(bubble);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+document.getElementById("userInput")
+.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendMessage();
+});
+</script>
+
+</body>
+</html>
