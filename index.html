@@ -8,9 +8,7 @@
 <title>JABILLI AI</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -36,19 +34,13 @@ body {
   display: flex;
   flex-direction: column;
   padding: 15px;
-  z-index: 10;
-}
-
-.sidebar-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
+  z-index: 30;
 }
 
 .sidebar-title {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: bold;
+  margin-bottom: 22px;
 }
 
 .new-chat {
@@ -88,7 +80,6 @@ body {
   cursor: pointer;
   color: #ccc;
   font-size: 13px;
-  overflow: hidden;
 }
 
 .history-item:hover {
@@ -101,10 +92,10 @@ body {
 }
 
 .history-name {
+  flex: 1;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  flex: 1;
 }
 
 .delete-chat {
@@ -112,15 +103,16 @@ body {
   background: transparent;
   color: #999;
   cursor: pointer;
-  font-size: 17px;
-  padding: 2px 5px;
+  font-size: 18px;
 }
 
-.delete-chat:hover {
-  color: #ff6666;
+/* OVERLAY */
+
+#sidebarOverlay {
+  display: none;
 }
 
-/* MAIN AREA */
+/* MAIN */
 
 .main-area {
   flex: 1;
@@ -142,8 +134,9 @@ header {
   border: none;
   background: transparent;
   color: white;
-  font-size: 23px;
+  font-size: 24px;
   cursor: pointer;
+  padding: 4px;
 }
 
 .logo {
@@ -184,7 +177,7 @@ main {
 #welcome {
   text-align: center;
   margin: auto;
-  padding: 50px 10px;
+  padding: 40px 10px;
 }
 
 #welcome h1 {
@@ -273,15 +266,18 @@ footer {
   padding: 10px;
 }
 
-/* MOBILE */
+/* MOBILE SIDEBAR */
 
 @media (max-width: 650px) {
+
   .sidebar {
     position: fixed;
     top: 0;
     bottom: 0;
     left: 0;
-    transform: translateX(-100%);
+    width: 270px;
+    min-width: 270px;
+    transform: translateX(-105%);
     transition: transform 0.25s ease;
     box-shadow: none;
   }
@@ -289,6 +285,14 @@ footer {
   .sidebar.open {
     transform: translateX(0);
     box-shadow: 10px 0 40px #0009;
+  }
+
+  #sidebarOverlay.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: #0009;
+    z-index: 20;
   }
 
   .message {
@@ -312,11 +316,9 @@ footer {
 
   <aside class="sidebar" id="sidebar">
 
-    <div class="sidebar-top">
-      <div class="sidebar-title">JABILLI</div>
-    </div>
+    <div class="sidebar-title">JABILLI AI</div>
 
-    <button class="new-chat" id="newChatBtn">
+    <button type="button" class="new-chat" id="newChatBtn">
       + New Chat
     </button>
 
@@ -326,11 +328,15 @@ footer {
 
   </aside>
 
+  <div id="sidebarOverlay"></div>
+
   <div class="main-area">
 
     <header>
 
-      <button class="menu-btn" id="menuBtn">☰</button>
+      <button type="button" class="menu-btn" id="menuBtn">
+        ☰
+      </button>
 
       <div class="logo">J</div>
 
@@ -377,6 +383,8 @@ footer {
 
 <script>
 
+// CONFIGURATION
+
 const WORKER_URL =
   "https://lucky-grass-6a90.nirmalravi2808.workers.dev/";
 
@@ -390,6 +398,7 @@ let activeChatId = null;
 let conversation = [];
 let isSending = false;
 let chatVersion = 0;
+
 
 // USER ID
 
@@ -412,6 +421,43 @@ function getUserId() {
 
 const userId = getUserId();
 
+
+// CREATE ID
+
+function createId() {
+
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : "chat_" + Date.now() + "_" +
+      Math.random().toString(36).slice(2);
+}
+
+
+// CHAT TITLE
+
+function getTitle(messages) {
+
+  const firstMessage = messages.find(
+    m => m.role === "user"
+  );
+
+  if (!firstMessage) return "New Chat";
+
+  return firstMessage.content.slice(0, 28) +
+    (firstMessage.content.length > 28 ? "..." : "");
+}
+
+
+// GET ACTIVE CHAT
+
+function getActiveChat() {
+
+  return chats.find(
+    chat => chat.id === activeChatId
+  );
+}
+
+
 // SAVE CHATS
 
 function saveChats() {
@@ -427,7 +473,8 @@ function saveChats() {
   );
 }
 
-// MIGRATE OLD CHAT HISTORY
+
+// LOAD CHATS
 
 function loadChats() {
 
@@ -440,15 +487,18 @@ function loadChats() {
       const parsed = JSON.parse(saved);
 
       if (Array.isArray(parsed)) {
+
         chats = parsed.filter(chat =>
           chat &&
           typeof chat.id === "string" &&
           Array.isArray(chat.messages)
         );
+
       }
     }
 
-    // Preserve chat from previous version
+    // Import old chat history
+
     if (chats.length === 0) {
 
       const oldSaved =
@@ -461,14 +511,13 @@ function loadChats() {
         if (Array.isArray(oldMessages) &&
             oldMessages.length > 0) {
 
-          const migratedChat = {
+          chats.push({
             id: createId(),
             title: getTitle(oldMessages),
             messages: oldMessages,
             updatedAt: Date.now()
-          };
+          });
 
-          chats.push(migratedChat);
         }
       }
     }
@@ -477,9 +526,11 @@ function loadChats() {
       localStorage.getItem(ACTIVE_KEY);
 
     if (!chats.some(c => c.id === activeChatId)) {
+
       activeChatId = chats.length
         ? chats[0].id
         : null;
+
     }
 
   } catch (error) {
@@ -488,43 +539,12 @@ function loadChats() {
 
     chats = [];
     activeChatId = null;
+
   }
 }
 
-// CREATE ID
 
-function createId() {
-
-  return crypto.randomUUID
-    ? crypto.randomUUID()
-    : "chat_" + Date.now() + "_" +
-      Math.random().toString(36).slice(2);
-}
-
-// AUTO TITLE
-
-function getTitle(messages) {
-
-  const firstMessage = messages.find(
-    m => m.role === "user"
-  );
-
-  if (!firstMessage) return "New Chat";
-
-  return firstMessage.content.slice(0, 28) +
-    (firstMessage.content.length > 28 ? "..." : "");
-}
-
-// GET ACTIVE CHAT
-
-function getActiveChat() {
-
-  return chats.find(
-    chat => chat.id === activeChatId
-  );
-}
-
-// RENDER SIDEBAR
+// RENDER HISTORY
 
 function renderHistory() {
 
@@ -565,6 +585,7 @@ function renderHistory() {
       event.stopPropagation();
 
       deleteChat(chat.id);
+
     });
 
     item.appendChild(name);
@@ -573,25 +594,9 @@ function renderHistory() {
     list.appendChild(item);
 
   });
+
 }
 
-// RENDER MESSAGES
-
-function renderMessages() {
-
-  const chatBox = document.getElementById("chat");
-
-  chatBox.innerHTML = "";
-
-  conversation.forEach(message => {
-
-    addMessage(message.content, message.role);
-
-  });
-
-  document.getElementById("welcome").style.display =
-    conversation.length ? "none" : "block";
-}
 
 // DISPLAY MESSAGE
 
@@ -612,7 +617,49 @@ function addMessage(text, role) {
   return message;
 }
 
-// CREATE NEW CHAT
+
+// RENDER MESSAGES
+
+function renderMessages() {
+
+  const chatBox = document.getElementById("chat");
+
+  chatBox.innerHTML = "";
+
+  conversation.forEach(message => {
+
+    addMessage(message.content, message.role);
+
+  });
+
+  document.getElementById("welcome").style.display =
+    conversation.length ? "none" : "block";
+
+}
+
+
+// SAVE CURRENT CHAT
+
+function saveCurrentChat() {
+
+  const current = getActiveChat();
+
+  if (!current) return;
+
+  current.messages = [...conversation];
+
+  current.title = getTitle(conversation);
+
+  current.updatedAt = Date.now();
+
+  saveChats();
+
+  renderHistory();
+
+}
+
+
+// NEW CHAT
 
 function startNewChat() {
 
@@ -624,10 +671,15 @@ function startNewChat() {
   }
 
   const newChat = {
+
     id: createId(),
+
     title: "New Chat",
+
     messages: [],
+
     updatedAt: Date.now()
+
   };
 
   chats.unshift(newChat);
@@ -649,7 +701,9 @@ function startNewChat() {
   document.getElementById("userInput").value = "";
 
   document.getElementById("userInput").focus();
+
 }
+
 
 // SWITCH CHAT
 
@@ -681,7 +735,9 @@ function switchChat(id) {
   renderMessages();
 
   closeSidebar();
+
 }
+
 
 // DELETE CHAT
 
@@ -694,11 +750,7 @@ function deleteChat(id) {
     return;
   }
 
-  const confirmed = confirm(
-    "Delete this chat?"
-  );
-
-  if (!confirmed) return;
+  if (!confirm("Delete this chat?")) return;
 
   chats = chats.filter(
     chat => chat.id !== id
@@ -710,8 +762,10 @@ function deleteChat(id) {
       ? chats[0].id
       : null;
 
-    conversation = activeChatId
-      ? [...getActiveChat().messages]
+    const active = getActiveChat();
+
+    conversation = active
+      ? [...active.messages]
       : [];
 
     chatVersion++;
@@ -723,26 +777,34 @@ function deleteChat(id) {
   renderHistory();
 
   renderMessages();
+
 }
 
-// SAVE CURRENT CHAT
 
-function saveCurrentChat() {
+// SIDEBAR
 
-  const current = getActiveChat();
+function closeSidebar() {
 
-  if (!current) return;
+  document.getElementById("sidebar")
+    .classList.remove("open");
 
-  current.messages = [...conversation];
+  document.getElementById("sidebarOverlay")
+    .classList.remove("show");
 
-  current.title = getTitle(conversation);
-
-  current.updatedAt = Date.now();
-
-  saveChats();
-
-  renderHistory();
 }
+
+function toggleSidebar() {
+
+  const sidebar = document.getElementById("sidebar");
+
+  const overlay = document.getElementById("sidebarOverlay");
+
+  sidebar.classList.toggle("open");
+
+  overlay.classList.toggle("show");
+
+}
+
 
 // SEND MESSAGE
 
@@ -758,24 +820,31 @@ async function sendMessage() {
 
   if (!message) return;
 
-  // Create chat automatically if none exists
+
+  // Create chat if none exists
+
   if (!activeChatId) {
 
     const newChat = {
+
       id: createId(),
+
       title: "New Chat",
+
       messages: [],
+
       updatedAt: Date.now()
+
     };
 
     chats.unshift(newChat);
 
     activeChatId = newChat.id;
+
   }
 
-  const currentChat = getActiveChat();
 
-  if (!currentChat) return;
+  if (!getActiveChat()) return;
 
   isSending = true;
 
@@ -785,14 +854,19 @@ async function sendMessage() {
 
   document.getElementById("welcome").style.display = "none";
 
+
   conversation.push({
+
     role: "user",
+
     content: message
+
   });
 
   addMessage(message, "user");
 
   input.value = "";
+
 
   const loadingMessage = addMessage(
     "JABILLI is thinking...",
@@ -800,6 +874,7 @@ async function sendMessage() {
   );
 
   saveCurrentChat();
+
 
   try {
 
@@ -821,41 +896,75 @@ async function sendMessage() {
 
     });
 
-    const data = await response.json();
+
+    // Read response safely
+
+    const responseText = await response.text();
+
+    let data;
+
+    try {
+
+      data = JSON.parse(responseText);
+
+    } catch {
+
+      throw new Error(
+        "Worker returned a non-JSON response. HTTP " +
+        response.status + ": " +
+        responseText.slice(0, 300)
+      );
+
+    }
+
 
     if (!response.ok) {
 
       throw new Error(
-        data.error || "Server error"
+        data.error ||
+        data.message ||
+        "HTTP error " + response.status
       );
+
     }
+
 
     if (typeof data.reply !== "string") {
 
-      throw new Error("Invalid server response");
+      throw new Error(
+        "Worker response does not contain a valid reply."
+      );
+
     }
 
+
     if (currentVersion !== chatVersion) return;
+
 
     loadingMessage.textContent = data.reply;
 
     conversation.push({
+
       role: "assistant",
+
       content: data.reply
+
     });
 
     saveCurrentChat();
 
+
   } catch (error) {
 
-    console.error("JABILLI error:", error);
+    console.error("JABILLI ERROR:", error);
 
     if (currentVersion === chatVersion) {
 
       loadingMessage.textContent =
-        "Sorry! JABILLI is temporarily unavailable. Please try again.";
+        "JABILLI Error: " + error.message;
 
       saveCurrentChat();
+
     }
 
   } finally {
@@ -865,32 +974,26 @@ async function sendMessage() {
     sendBtn.disabled = false;
 
     input.focus();
+
   }
+
 }
 
-// SIDEBAR OPEN / CLOSE
-
-function closeSidebar() {
-
-  document.getElementById("sidebar")
-    .classList.remove("open");
-}
-
-document.getElementById("menuBtn")
-  .addEventListener("click", () => {
-
-    document.getElementById("sidebar")
-      .classList.toggle("open");
-
-  });
 
 // BUTTON EVENTS
+
+document.getElementById("menuBtn")
+  .addEventListener("click", toggleSidebar);
+
+document.getElementById("sidebarOverlay")
+  .addEventListener("click", closeSidebar);
 
 document.getElementById("newChatBtn")
   .addEventListener("click", startNewChat);
 
 document.getElementById("sendBtn")
   .addEventListener("click", sendMessage);
+
 
 // ENTER KEY
 
@@ -903,6 +1006,7 @@ document.getElementById("userInput")
 
   });
 
+
 // START APP
 
 loadChats();
@@ -913,7 +1017,9 @@ if (activeChatId) {
 
   const active = getActiveChat();
 
-  conversation = [...active.messages];
+  conversation = active
+    ? [...active.messages]
+    : [];
 
 }
 
