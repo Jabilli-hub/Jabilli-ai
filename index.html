@@ -4,15 +4,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#090914">
+<meta name="theme-color" content="#070914">
 <title>JABILLI AI</title>
 
 <style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #070914;
+  --cyan: #48eaff;
+  --blue: #527bff;
+  --purple: #a35bff;
+}
 
 body {
   margin: 0;
-  background: #090914;
+  background: var(--bg);
   color: white;
   font-family: Arial, sans-serif;
   height: 100dvh;
@@ -22,6 +31,51 @@ body {
 .app {
   display: flex;
   height: 100%;
+  background:
+    radial-gradient(ellipse at 65% 45%, #17204b35, transparent 55%),
+    #070914;
+}
+
+/* COSMIC BACKGROUND */
+
+.main-area {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.main-area::before,
+.main-area::after {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+  opacity: .13;
+  animation: cosmicFloat 12s ease-in-out infinite alternate;
+}
+
+.main-area::before {
+  background: #315dff;
+  top: 20%;
+  left: 30%;
+}
+
+.main-area::after {
+  background: #a32aff;
+  bottom: 5%;
+  right: 5%;
+  animation-delay: -5s;
+}
+
+@keyframes cosmicFloat {
+  from { transform: translate(-30px, -20px); }
+  to { transform: translate(40px, 35px); }
 }
 
 /* SIDEBAR */
@@ -29,8 +83,8 @@ body {
 .sidebar {
   width: 260px;
   min-width: 260px;
-  background: #111121;
-  border-right: 1px solid #292943;
+  background: #0d1020;
+  border-right: 1px solid #30365a;
   display: flex;
   flex-direction: column;
   padding: 15px;
@@ -38,17 +92,20 @@ body {
 }
 
 .sidebar-title {
-  font-size: 19px;
+  font-size: 20px;
   font-weight: bold;
+  letter-spacing: 2px;
+  color: #83dcff;
   margin-bottom: 22px;
+  text-shadow: 0 0 15px #48cfff88;
 }
 
 .new-chat {
   width: 100%;
   padding: 13px;
-  border: 1px solid #5141a8;
+  border: 1px solid #586cff;
   border-radius: 12px;
-  background: #222238;
+  background: linear-gradient(120deg, #18264a, #29204c);
   color: white;
   cursor: pointer;
   font-size: 14px;
@@ -56,11 +113,11 @@ body {
 }
 
 .new-chat:hover {
-  background: #5141a8;
+  box-shadow: 0 0 20px #657bff55;
 }
 
 .history-heading {
-  color: #888;
+  color: #858cae;
   font-size: 12px;
   margin-bottom: 12px;
 }
@@ -83,11 +140,11 @@ body {
 }
 
 .history-item:hover {
-  background: #222238;
+  background: #202644;
 }
 
 .history-item.active {
-  background: #292442;
+  background: #25294b;
   color: white;
 }
 
@@ -106,28 +163,22 @@ body {
   font-size: 18px;
 }
 
-/* OVERLAY */
-
 #sidebarOverlay {
   display: none;
 }
 
-/* MAIN */
-
-.main-area {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
+/* HEADER */
 
 header {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 15px;
-  background: #111121;
-  border-bottom: 1px solid #292943;
+  background: #0b0e1bdc;
+  border-bottom: 1px solid #30365a;
+  backdrop-filter: blur(15px);
+  position: relative;
+  z-index: 5;
 }
 
 .menu-btn {
@@ -136,32 +187,34 @@ header {
   color: white;
   font-size: 24px;
   cursor: pointer;
-  padding: 4px;
 }
 
 .logo {
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #8b5cf6, #4f46e5);
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #a9ffff, #448cff 45%, #5930bc);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 23px;
+  font-size: 22px;
   font-weight: bold;
+  box-shadow: 0 0 15px #48dfff99;
 }
 
 header h2 {
   margin: 0;
   font-size: 19px;
+  letter-spacing: 2px;
+  color: #d9f6ff;
 }
 
 header small {
-  color: #aaa;
+  color: #929bbd;
   font-size: 12px;
 }
 
-/* CHAT */
+/* MAIN CHAT */
 
 main {
   flex: 1;
@@ -172,103 +225,299 @@ main {
   display: flex;
   flex-direction: column;
   min-height: 0;
+  position: relative;
+  z-index: 2;
 }
+
+/* WELCOME */
 
 #welcome {
   text-align: center;
   margin: auto;
-  padding: 40px 10px;
+  padding: 20px 10px;
+  position: relative;
+  z-index: 2;
 }
 
 #welcome h1 {
-  font-size: 32px;
-  background: linear-gradient(90deg, #a78bfa, #60a5fa);
+  font-size: 34px;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, #a6f4ff, #8295ff, #d4a0ff);
   -webkit-background-clip: text;
   color: transparent;
+  margin: 20px 0 8px;
 }
 
 #welcome p {
-  color: #aaa;
+  color: #a1a9c8;
   font-size: 14px;
 }
+
+/* ENERGY BALL */
+
+.energy-stage {
+  height: 245px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.energy-orb {
+  width: 125px;
+  height: 125px;
+  position: relative;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%,
+      #ffffff 0%,
+      #a8faff 8%,
+      #43aaff 25%,
+      #6345e9 48%,
+      #180e55 75%,
+      #08091b 100%);
+  box-shadow:
+    0 0 20px #54dfff,
+    0 0 50px #476bff,
+    0 0 90px #713cff88,
+    inset -10px -10px 30px #08051c;
+  animation: orbFloat 4s ease-in-out infinite,
+             orbPulse 3s ease-in-out infinite;
+  z-index: 2;
+}
+
+.energy-orb::before {
+  content: "";
+  position: absolute;
+  inset: -15px;
+  border-radius: 50%;
+  border: 2px solid #7deaff88;
+  box-shadow: 0 0 20px #53dfff66;
+  animation: rotateRing 8s linear infinite;
+}
+
+.energy-orb::after {
+  content: "";
+  position: absolute;
+  inset: -27px;
+  border-radius: 50%;
+  border: 1px solid #9872ff77;
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  animation: rotateRing 5s linear infinite reverse;
+}
+
+.orb-ring {
+  position: absolute;
+  width: 195px;
+  height: 60px;
+  border: 2px solid #68dcff88;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+  box-shadow: 0 0 15px #55cfff77;
+  animation: ringPulse 3s ease-in-out infinite;
+}
+
+.orb-ring.second {
+  width: 220px;
+  height: 80px;
+  transform: rotate(35deg);
+  border-color: #a37aff66;
+  animation-delay: -1.5s;
+}
+
+.orb-glow {
+  position: absolute;
+  width: 210px;
+  height: 210px;
+  background: radial-gradient(circle, #377eff33, transparent 70%);
+  filter: blur(15px);
+}
+
+@keyframes orbFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes orbPulse {
+  0%,100% { filter: brightness(1); }
+  50% { filter: brightness(1.35); }
+}
+
+@keyframes rotateRing {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ringPulse {
+  0%,100% { opacity: .45; }
+  50% { opacity: 1; }
+}
+
+/* ORB STATES */
+
+.energy-orb.thinking {
+  animation: orbFloat .8s ease-in-out infinite,
+             orbPulse .7s ease-in-out infinite;
+  box-shadow:
+    0 0 35px #55eaff,
+    0 0 80px #536bff,
+    0 0 130px #9745ff;
+}
+
+.energy-orb.replying {
+  animation: orbFloat 2s ease-in-out infinite,
+             orbPulse .5s ease-in-out infinite;
+  box-shadow:
+    0 0 40px #65ffff,
+    0 0 90px #438bff,
+    0 0 150px #9c42ff;
+}
+
+.energy-orb.thinking + .orb-ring,
+.energy-orb.replying + .orb-ring {
+  animation-duration: 1s;
+}
+
+#welcome .status {
+  color: #77dfff;
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 22px;
+  text-shadow: 0 0 12px #55dfff;
+}
+
+/* CHAT BACKGROUND ORB */
+
+.chat-ambient {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle,
+    #4b64ff12,
+    #7d35ff0a 45%,
+    transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(10px);
+}
+
+/* MESSAGES */
 
 #chat {
   flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 17px;
   padding-bottom: 20px;
+  position: relative;
+  z-index: 2;
 }
 
 .message {
   max-width: 85%;
-  padding: 13px 16px;
-  border-radius: 16px;
-  line-height: 1.6;
+  padding: 14px 17px;
+  border-radius: 17px;
+  line-height: 1.7;
   font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  animation: messageIn .3s ease;
+}
+
+@keyframes messageIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .user {
   align-self: flex-end;
-  background: #5141a8;
+  background: linear-gradient(135deg, #425ce5, #7645d9);
+  border: 1px solid #8791ff77;
   border-bottom-right-radius: 4px;
+  box-shadow: 0 4px 20px #394dba33;
 }
 
 .assistant {
   align-self: flex-start;
-  background: #19192b;
-  border: 1px solid #30304b;
+  background: #151c30e8;
+  border: 1px solid #526a9b66;
   border-bottom-left-radius: 4px;
+  box-shadow: 0 0 18px #527bff0b;
 }
 
 /* INPUT */
 
 #input-area {
-  padding: 12px 0;
+  padding: 13px 0;
   display: flex;
   gap: 10px;
+  position: relative;
+  z-index: 3;
 }
 
 #userInput {
   flex: 1;
   min-width: 0;
   padding: 15px;
-  border: 1px solid #393952;
-  border-radius: 14px;
+  border: 1px solid #42547c;
+  border-radius: 15px;
   outline: none;
-  background: #171729;
+  background: #11192beF;
   color: white;
   font-size: 14px;
+  box-shadow: 0 0 15px #487bff10;
+}
+
+#userInput:focus {
+  border-color: #5ce4ff;
+  box-shadow: 0 0 15px #49cfff33;
 }
 
 #sendBtn {
-  padding: 0 20px;
-  border: none;
-  border-radius: 14px;
-  background: #7655e8;
+  padding: 0 21px;
+  border: 1px solid #8b8bff;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #4269e9, #8449d9);
   color: white;
   font-weight: bold;
   cursor: pointer;
+  box-shadow: 0 0 18px #6267ff44;
+}
+
+#sendBtn:active {
+  transform: scale(.96);
 }
 
 #sendBtn:disabled {
-  opacity: 0.5;
+  opacity: .5;
   cursor: not-allowed;
 }
 
 footer {
   text-align: center;
-  color: #777;
+  color: #6d789c;
   font-size: 11px;
   padding: 10px;
+  position: relative;
+  z-index: 2;
 }
 
-/* MOBILE SIDEBAR */
+/* MOBILE */
 
-@media (max-width: 650px) {
+@media(max-width:650px) {
 
   .sidebar {
     position: fixed;
@@ -278,7 +527,7 @@ footer {
     width: 270px;
     min-width: 270px;
     transform: translateX(-105%);
-    transition: transform 0.25s ease;
+    transition: transform .25s ease;
     box-shadow: none;
   }
 
@@ -306,6 +555,31 @@ footer {
   main {
     padding: 12px;
   }
+
+  .energy-stage {
+    height: 215px;
+  }
+
+  .energy-orb {
+    width: 105px;
+    height: 105px;
+  }
+
+  #welcome h1 {
+    font-size: 28px;
+  }
+
+  #welcome p {
+    line-height: 1.6;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
@@ -316,7 +590,7 @@ footer {
 
   <aside class="sidebar" id="sidebar">
 
-    <div class="sidebar-title">JABILLI AI</div>
+    <div class="sidebar-title">✦ JABILLI AI</div>
 
     <button type="button" class="new-chat" id="newChatBtn">
       + New Chat
@@ -349,9 +623,33 @@ footer {
 
     <main>
 
+      <div class="chat-ambient"></div>
+
       <section id="welcome">
+
+        <div class="energy-stage">
+
+          <div class="orb-glow"></div>
+
+          <div class="energy-orb" id="energyOrb"></div>
+
+          <div class="orb-ring"></div>
+
+          <div class="orb-ring second"></div>
+
+        </div>
+
         <h1>Hello! I'm JABILLI</h1>
-        <p>Your personal AI assistant. How can I help you today?</p>
+
+        <p>
+          A little universe of intelligence.<br>
+          How can I help you today?
+        </p>
+
+        <div class="status" id="orbStatus">
+          ✦ ENERGY CORE ONLINE ✦
+        </div>
+
       </section>
 
       <div id="chat"></div>
@@ -374,7 +672,7 @@ footer {
     </main>
 
     <footer>
-      JABILLI AI · Your personal AI assistant
+      JABILLI AI · Powered by curiosity ✦
     </footer>
 
   </div>
@@ -398,6 +696,35 @@ let activeChatId = null;
 let conversation = [];
 let isSending = false;
 let chatVersion = 0;
+
+
+// ENERGY CORE CONTROL
+
+function setOrbState(state) {
+
+  const orb = document.getElementById("energyOrb");
+  const status = document.getElementById("orbStatus");
+
+  if (!orb || !status) return;
+
+  orb.classList.remove("thinking", "replying");
+
+  if (state === "thinking") {
+
+    orb.classList.add("thinking");
+    status.textContent = "◉ PROCESSING ENERGY ◉";
+
+  } else if (state === "replying") {
+
+    orb.classList.add("replying");
+    status.textContent = "✦ JABILLI IS RESPONDING ✦";
+
+  } else {
+
+    status.textContent = "✦ ENERGY CORE ONLINE ✦";
+
+  }
+}
 
 
 // USER ID
@@ -448,7 +775,7 @@ function getTitle(messages) {
 }
 
 
-// GET ACTIVE CHAT
+// ACTIVE CHAT
 
 function getActiveChat() {
 
@@ -496,8 +823,6 @@ function loadChats() {
 
       }
     }
-
-    // Import old chat history
 
     if (chats.length === 0) {
 
@@ -655,7 +980,6 @@ function saveCurrentChat() {
   saveChats();
 
   renderHistory();
-
 }
 
 
@@ -696,6 +1020,8 @@ function startNewChat() {
 
   renderMessages();
 
+  setOrbState("idle");
+
   closeSidebar();
 
   document.getElementById("userInput").value = "";
@@ -733,6 +1059,8 @@ function switchChat(id) {
   renderHistory();
 
   renderMessages();
+
+  setOrbState("idle");
 
   closeSidebar();
 
@@ -778,6 +1106,8 @@ function deleteChat(id) {
 
   renderMessages();
 
+  setOrbState("idle");
+
 }
 
 
@@ -821,8 +1151,6 @@ async function sendMessage() {
   if (!message) return;
 
 
-  // Create chat if none exists
-
   if (!activeChatId) {
 
     const newChat = {
@@ -853,6 +1181,8 @@ async function sendMessage() {
   const currentVersion = chatVersion;
 
   document.getElementById("welcome").style.display = "none";
+
+  setOrbState("thinking");
 
 
   conversation.push({
@@ -897,8 +1227,6 @@ async function sendMessage() {
     });
 
 
-    // Read response safely
-
     const responseText = await response.text();
 
     let data;
@@ -925,107 +1253,3 @@ async function sendMessage() {
         data.message ||
         "HTTP error " + response.status
       );
-
-    }
-
-
-    if (typeof data.reply !== "string") {
-
-      throw new Error(
-        "Worker response does not contain a valid reply."
-      );
-
-    }
-
-
-    if (currentVersion !== chatVersion) return;
-
-
-    loadingMessage.textContent = data.reply;
-
-    conversation.push({
-
-      role: "assistant",
-
-      content: data.reply
-
-    });
-
-    saveCurrentChat();
-
-
-  } catch (error) {
-
-    console.error("JABILLI ERROR:", error);
-
-    if (currentVersion === chatVersion) {
-
-      loadingMessage.textContent =
-        "JABILLI Error: " + error.message;
-
-      saveCurrentChat();
-
-    }
-
-  } finally {
-
-    isSending = false;
-
-    sendBtn.disabled = false;
-
-    input.focus();
-
-  }
-
-}
-
-
-// BUTTON EVENTS
-
-document.getElementById("menuBtn")
-  .addEventListener("click", toggleSidebar);
-
-document.getElementById("sidebarOverlay")
-  .addEventListener("click", closeSidebar);
-
-document.getElementById("newChatBtn")
-  .addEventListener("click", startNewChat);
-
-document.getElementById("sendBtn")
-  .addEventListener("click", sendMessage);
-
-
-// ENTER KEY
-
-document.getElementById("userInput")
-  .addEventListener("keydown", event => {
-
-    if (event.key === "Enter") {
-      sendMessage();
-    }
-
-  });
-
-
-// START APP
-
-loadChats();
-
-renderHistory();
-
-if (activeChatId) {
-
-  const active = getActiveChat();
-
-  conversation = active
-    ? [...active.messages]
-    : [];
-
-}
-
-renderMessages();
-
-</script>
-
-</body>
-</html>
