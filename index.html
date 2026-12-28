@@ -17,7 +17,114 @@ body {
   background: #090914;
   color: white;
   font-family: Arial, sans-serif;
-  min-height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  height: 100%;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: #111121;
+  border-right: 1px solid #292943;
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  z-index: 10;
+}
+
+.sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.sidebar-title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.new-chat {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #5141a8;
+  border-radius: 12px;
+  background: #222238;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.new-chat:hover {
+  background: #5141a8;
+}
+
+.history-heading {
+  color: #888;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+#historyList {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 5px;
+  cursor: pointer;
+  color: #ccc;
+  font-size: 13px;
+  overflow: hidden;
+}
+
+.history-item:hover {
+  background: #222238;
+}
+
+.history-item.active {
+  background: #292442;
+  color: white;
+}
+
+.history-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+
+.delete-chat {
+  border: none;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+  font-size: 17px;
+  padding: 2px 5px;
+}
+
+.delete-chat:hover {
+  color: #ff6666;
+}
+
+/* MAIN AREA */
+
+.main-area {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -29,6 +136,14 @@ header {
   padding: 15px;
   background: #111121;
   border-bottom: 1px solid #292943;
+}
+
+.menu-btn {
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 23px;
+  cursor: pointer;
 }
 
 .logo {
@@ -53,20 +168,7 @@ header small {
   font-size: 12px;
 }
 
-.new-chat {
-  margin-left: auto;
-  padding: 10px 12px;
-  border: 1px solid #41415c;
-  border-radius: 12px;
-  background: #222238;
-  color: white;
-  cursor: pointer;
-  font-size: 12px;
-}
-
-.new-chat:active {
-  background: #5141a8;
-}
+/* CHAT */
 
 main {
   flex: 1;
@@ -76,6 +178,7 @@ main {
   padding: 18px;
   display: flex;
   flex-direction: column;
+  min-height: 0;
 }
 
 #welcome {
@@ -97,6 +200,8 @@ main {
 }
 
 #chat {
+  flex: 1;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -126,10 +231,9 @@ main {
   border-bottom-left-radius: 4px;
 }
 
+/* INPUT */
+
 #input-area {
-  position: sticky;
-  bottom: 0;
-  background: #090914;
   padding: 12px 0;
   display: flex;
   gap: 10px;
@@ -169,9 +273,22 @@ footer {
   padding: 10px;
 }
 
-@media (max-width: 480px) {
-  main {
-    padding: 12px;
+/* MOBILE */
+
+@media (max-width: 650px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: none;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+    box-shadow: 10px 0 40px #0009;
   }
 
   .message {
@@ -182,9 +299,8 @@ footer {
     font-size: 16px;
   }
 
-  .new-chat {
-    padding: 9px;
-    font-size: 11px;
+  main {
+    padding: 12px;
   }
 }
 </style>
@@ -192,66 +308,97 @@ footer {
 
 <body>
 
-<header>
-  <div class="logo">J</div>
+<div class="app">
 
-  <div>
-    <h2>JABILLI AI</h2>
-    <small>Your personal AI assistant</small>
-  </div>
+  <aside class="sidebar" id="sidebar">
 
-  <button
-    type="button"
-    class="new-chat"
-    id="newChatBtn">
-    + New Chat
-  </button>
-</header>
+    <div class="sidebar-top">
+      <div class="sidebar-title">JABILLI</div>
+    </div>
 
-<main>
-
-  <section id="welcome">
-    <h1>Hello! I'm JABILLI</h1>
-    <p>Your personal AI assistant. How can I help you today?</p>
-  </section>
-
-  <div id="chat"></div>
-
-  <div id="input-area">
-    <input
-      type="text"
-      id="userInput"
-      placeholder="Message JABILLI..."
-      autocomplete="off"
-    >
-
-    <button type="button" id="sendBtn">
-      Send
+    <button class="new-chat" id="newChatBtn">
+      + New Chat
     </button>
+
+    <div class="history-heading">CHAT HISTORY</div>
+
+    <div id="historyList"></div>
+
+  </aside>
+
+  <div class="main-area">
+
+    <header>
+
+      <button class="menu-btn" id="menuBtn">☰</button>
+
+      <div class="logo">J</div>
+
+      <div>
+        <h2>JABILLI AI</h2>
+        <small>Your personal AI assistant</small>
+      </div>
+
+    </header>
+
+    <main>
+
+      <section id="welcome">
+        <h1>Hello! I'm JABILLI</h1>
+        <p>Your personal AI assistant. How can I help you today?</p>
+      </section>
+
+      <div id="chat"></div>
+
+      <div id="input-area">
+
+        <input
+          type="text"
+          id="userInput"
+          placeholder="Message JABILLI..."
+          autocomplete="off"
+        >
+
+        <button type="button" id="sendBtn">
+          Send
+        </button>
+
+      </div>
+
+    </main>
+
+    <footer>
+      JABILLI AI · Your personal AI assistant
+    </footer>
+
   </div>
 
-</main>
-
-<footer>
-  JABILLI AI · Your personal AI assistant
-</footer>
+</div>
 
 <script>
-const WORKER_URL =
-  "https://lucky-grass-6a90.workers.dev/";
 
-const STORAGE_KEY = "jabilli_chat_history_v1";
+const WORKER_URL =
+  "https://lucky-grass-6a90.nirmalravi2808.workers.dev/";
+
+const CHATS_KEY = "jabilli_chats_v1";
+const ACTIVE_KEY = "jabilli_active_chat_v1";
+const OLD_STORAGE_KEY = "jabilli_chat_history_v1";
 const USER_ID_KEY = "jabilli_user_id_v1";
 
+let chats = [];
+let activeChatId = null;
 let conversation = [];
 let isSending = false;
 let chatVersion = 0;
 
-// Get or create user ID
+// USER ID
+
 function getUserId() {
+
   let id = localStorage.getItem(USER_ID_KEY);
 
   if (!id) {
+
     id = crypto.randomUUID
       ? crypto.randomUUID()
       : "jabilli_" + Date.now() + "_" +
@@ -265,96 +412,373 @@ function getUserId() {
 
 const userId = getUserId();
 
-// Save history
-function saveHistory() {
+// SAVE CHATS
+
+function saveChats() {
+
   localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(conversation)
+    CHATS_KEY,
+    JSON.stringify(chats)
+  );
+
+  localStorage.setItem(
+    ACTIVE_KEY,
+    activeChatId || ""
   );
 }
 
-// Load history
-function loadHistory() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+// MIGRATE OLD CHAT HISTORY
 
-  if (!saved) return;
+function loadChats() {
 
   try {
-    const parsed = JSON.parse(saved);
 
-    if (!Array.isArray(parsed)) return;
+    const saved = localStorage.getItem(CHATS_KEY);
 
-    conversation = parsed.filter(message =>
-      message &&
-      ["user", "assistant"].includes(message.role) &&
-      typeof message.content === "string"
-    );
+    if (saved) {
 
-    conversation.forEach(message => {
-      addMessage(message.content, message.role);
-    });
+      const parsed = JSON.parse(saved);
 
-    if (conversation.length > 0) {
-      document.getElementById("welcome").style.display = "none";
+      if (Array.isArray(parsed)) {
+        chats = parsed.filter(chat =>
+          chat &&
+          typeof chat.id === "string" &&
+          Array.isArray(chat.messages)
+        );
+      }
+    }
+
+    // Preserve chat from previous version
+    if (chats.length === 0) {
+
+      const oldSaved =
+        localStorage.getItem(OLD_STORAGE_KEY);
+
+      if (oldSaved) {
+
+        const oldMessages = JSON.parse(oldSaved);
+
+        if (Array.isArray(oldMessages) &&
+            oldMessages.length > 0) {
+
+          const migratedChat = {
+            id: createId(),
+            title: getTitle(oldMessages),
+            messages: oldMessages,
+            updatedAt: Date.now()
+          };
+
+          chats.push(migratedChat);
+        }
+      }
+    }
+
+    activeChatId =
+      localStorage.getItem(ACTIVE_KEY);
+
+    if (!chats.some(c => c.id === activeChatId)) {
+      activeChatId = chats.length
+        ? chats[0].id
+        : null;
     }
 
   } catch (error) {
-    console.error("History error:", error);
-    conversation = [];
+
+    console.error("Chat loading error:", error);
+
+    chats = [];
+    activeChatId = null;
   }
 }
 
-// Display message
+// CREATE ID
+
+function createId() {
+
+  return crypto.randomUUID
+    ? crypto.randomUUID()
+    : "chat_" + Date.now() + "_" +
+      Math.random().toString(36).slice(2);
+}
+
+// AUTO TITLE
+
+function getTitle(messages) {
+
+  const firstMessage = messages.find(
+    m => m.role === "user"
+  );
+
+  if (!firstMessage) return "New Chat";
+
+  return firstMessage.content.slice(0, 28) +
+    (firstMessage.content.length > 28 ? "..." : "");
+}
+
+// GET ACTIVE CHAT
+
+function getActiveChat() {
+
+  return chats.find(
+    chat => chat.id === activeChatId
+  );
+}
+
+// RENDER SIDEBAR
+
+function renderHistory() {
+
+  const list = document.getElementById("historyList");
+
+  list.innerHTML = "";
+
+  const sortedChats = [...chats].sort(
+    (a, b) => b.updatedAt - a.updatedAt
+  );
+
+  sortedChats.forEach(chat => {
+
+    const item = document.createElement("div");
+
+    item.className =
+      "history-item" +
+      (chat.id === activeChatId ? " active" : "");
+
+    const name = document.createElement("span");
+
+    name.className = "history-name";
+    name.textContent = chat.title || "New Chat";
+
+    const deleteBtn = document.createElement("button");
+
+    deleteBtn.className = "delete-chat";
+    deleteBtn.textContent = "×";
+    deleteBtn.type = "button";
+    deleteBtn.title = "Delete chat";
+
+    item.addEventListener("click", () => {
+      switchChat(chat.id);
+    });
+
+    deleteBtn.addEventListener("click", event => {
+
+      event.stopPropagation();
+
+      deleteChat(chat.id);
+    });
+
+    item.appendChild(name);
+    item.appendChild(deleteBtn);
+
+    list.appendChild(item);
+
+  });
+}
+
+// RENDER MESSAGES
+
+function renderMessages() {
+
+  const chatBox = document.getElementById("chat");
+
+  chatBox.innerHTML = "";
+
+  conversation.forEach(message => {
+
+    addMessage(message.content, message.role);
+
+  });
+
+  document.getElementById("welcome").style.display =
+    conversation.length ? "none" : "block";
+}
+
+// DISPLAY MESSAGE
+
 function addMessage(text, role) {
-  const chat = document.getElementById("chat");
+
+  const chatBox = document.getElementById("chat");
 
   const message = document.createElement("div");
+
   message.className = "message " + role;
+
   message.textContent = text;
 
-  chat.appendChild(message);
+  chatBox.appendChild(message);
 
-  window.scrollTo({
-    top: document.body.scrollHeight,
-    behavior: "smooth"
-  });
+  chatBox.scrollTop = chatBox.scrollHeight;
 
   return message;
 }
 
-// New Chat
+// CREATE NEW CHAT
+
 function startNewChat() {
+
   if (isSending) {
+
     alert("Please wait until JABILLI finishes the current reply.");
+
     return;
   }
 
+  const newChat = {
+    id: createId(),
+    title: "New Chat",
+    messages: [],
+    updatedAt: Date.now()
+  };
+
+  chats.unshift(newChat);
+
+  activeChatId = newChat.id;
+
   conversation = [];
+
   chatVersion++;
 
-  localStorage.removeItem(STORAGE_KEY);
+  saveChats();
 
-  document.getElementById("chat").innerHTML = "";
+  renderHistory();
 
-  document.getElementById("welcome").style.display = "block";
+  renderMessages();
+
+  closeSidebar();
 
   document.getElementById("userInput").value = "";
 
   document.getElementById("userInput").focus();
 }
 
-// Send message
+// SWITCH CHAT
+
+function switchChat(id) {
+
+  if (isSending) {
+
+    alert("Please wait until JABILLI finishes the current reply.");
+
+    return;
+  }
+
+  const selectedChat = chats.find(
+    chat => chat.id === id
+  );
+
+  if (!selectedChat) return;
+
+  activeChatId = id;
+
+  conversation = [...selectedChat.messages];
+
+  chatVersion++;
+
+  saveChats();
+
+  renderHistory();
+
+  renderMessages();
+
+  closeSidebar();
+}
+
+// DELETE CHAT
+
+function deleteChat(id) {
+
+  if (isSending) {
+
+    alert("Please wait until JABILLI finishes the current reply.");
+
+    return;
+  }
+
+  const confirmed = confirm(
+    "Delete this chat?"
+  );
+
+  if (!confirmed) return;
+
+  chats = chats.filter(
+    chat => chat.id !== id
+  );
+
+  if (activeChatId === id) {
+
+    activeChatId = chats.length
+      ? chats[0].id
+      : null;
+
+    conversation = activeChatId
+      ? [...getActiveChat().messages]
+      : [];
+
+    chatVersion++;
+
+  }
+
+  saveChats();
+
+  renderHistory();
+
+  renderMessages();
+}
+
+// SAVE CURRENT CHAT
+
+function saveCurrentChat() {
+
+  const current = getActiveChat();
+
+  if (!current) return;
+
+  current.messages = [...conversation];
+
+  current.title = getTitle(conversation);
+
+  current.updatedAt = Date.now();
+
+  saveChats();
+
+  renderHistory();
+}
+
+// SEND MESSAGE
+
 async function sendMessage() {
+
   if (isSending) return;
 
   const input = document.getElementById("userInput");
+
   const sendBtn = document.getElementById("sendBtn");
 
   const message = input.value.trim();
 
   if (!message) return;
 
+  // Create chat automatically if none exists
+  if (!activeChatId) {
+
+    const newChat = {
+      id: createId(),
+      title: "New Chat",
+      messages: [],
+      updatedAt: Date.now()
+    };
+
+    chats.unshift(newChat);
+
+    activeChatId = newChat.id;
+  }
+
+  const currentChat = getActiveChat();
+
+  if (!currentChat) return;
+
   isSending = true;
+
   sendBtn.disabled = true;
 
   const currentVersion = chatVersion;
@@ -375,29 +799,42 @@ async function sendMessage() {
     "assistant"
   );
 
+  saveCurrentChat();
+
   try {
+
     const response = await fetch(WORKER_URL, {
+
       method: "POST",
+
       headers: {
         "Content-Type": "application/json"
       },
+
       body: JSON.stringify({
+
         userId: userId,
+
         messages: conversation.slice(-20)
+
       })
+
     });
 
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "Server error");
+
+      throw new Error(
+        data.error || "Server error"
+      );
     }
 
     if (typeof data.reply !== "string") {
+
       throw new Error("Invalid server response");
     }
 
-    // Ignore response if chat has changed
     if (currentVersion !== chatVersion) return;
 
     loadingMessage.textContent = data.reply;
@@ -407,40 +844,80 @@ async function sendMessage() {
       content: data.reply
     });
 
-    saveHistory();
+    saveCurrentChat();
 
   } catch (error) {
+
     console.error("JABILLI error:", error);
 
     if (currentVersion === chatVersion) {
+
       loadingMessage.textContent =
         "Sorry! JABILLI is temporarily unavailable. Please try again.";
+
+      saveCurrentChat();
     }
 
   } finally {
+
     isSending = false;
+
     sendBtn.disabled = false;
+
     input.focus();
   }
 }
 
-// Button click events
+// SIDEBAR OPEN / CLOSE
+
+function closeSidebar() {
+
+  document.getElementById("sidebar")
+    .classList.remove("open");
+}
+
+document.getElementById("menuBtn")
+  .addEventListener("click", () => {
+
+    document.getElementById("sidebar")
+      .classList.toggle("open");
+
+  });
+
+// BUTTON EVENTS
+
 document.getElementById("newChatBtn")
   .addEventListener("click", startNewChat);
 
 document.getElementById("sendBtn")
   .addEventListener("click", sendMessage);
 
-// Enter key
+// ENTER KEY
+
 document.getElementById("userInput")
-  .addEventListener("keydown", function(event) {
+  .addEventListener("keydown", event => {
+
     if (event.key === "Enter") {
       sendMessage();
     }
+
   });
 
-// Start website
-loadHistory();
+// START APP
+
+loadChats();
+
+renderHistory();
+
+if (activeChatId) {
+
+  const active = getActiveChat();
+
+  conversation = [...active.messages];
+
+}
+
+renderMessages();
 
 </script>
 
