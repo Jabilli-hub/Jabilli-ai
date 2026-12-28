@@ -64,6 +64,10 @@ header small {
   font-size: 12px;
 }
 
+.new-chat:active {
+  background: #5141a8;
+}
+
 main {
   flex: 1;
   width: 100%;
@@ -196,7 +200,10 @@ footer {
     <small>Your personal AI assistant</small>
   </div>
 
-  <button class="new-chat" onclick="startNewChat()">
+  <button
+    type="button"
+    class="new-chat"
+    id="newChatBtn">
     + New Chat
   </button>
 </header>
@@ -218,7 +225,7 @@ footer {
       autocomplete="off"
     >
 
-    <button id="sendBtn" onclick="sendMessage()">
+    <button type="button" id="sendBtn">
       Send
     </button>
   </div>
@@ -231,15 +238,16 @@ footer {
 
 <script>
 const WORKER_URL =
-  "https://lucky-grass-6a90.nirmalravi2808.workers.dev/";
+  "https://lucky-grass-6a90.workers.dev/";
 
 const STORAGE_KEY = "jabilli_chat_history_v1";
 const USER_ID_KEY = "jabilli_user_id_v1";
 
 let conversation = [];
 let isSending = false;
+let chatVersion = 0;
 
-// Create or retrieve permanent browser user ID
+// Get or create user ID
 function getUserId() {
   let id = localStorage.getItem(USER_ID_KEY);
 
@@ -257,7 +265,7 @@ function getUserId() {
 
 const userId = getUserId();
 
-// Save chat history
+// Save history
 function saveHistory() {
   localStorage.setItem(
     STORAGE_KEY,
@@ -265,7 +273,7 @@ function saveHistory() {
   );
 }
 
-// Load previous chat history
+// Load history
 function loadHistory() {
   const saved = localStorage.getItem(STORAGE_KEY);
 
@@ -276,11 +284,10 @@ function loadHistory() {
 
     if (!Array.isArray(parsed)) return;
 
-    conversation = parsed.filter(
-      message =>
-        message &&
-        ["user", "assistant"].includes(message.role) &&
-        typeof message.content === "string"
+    conversation = parsed.filter(message =>
+      message &&
+      ["user", "assistant"].includes(message.role) &&
+      typeof message.content === "string"
     );
 
     conversation.forEach(message => {
@@ -292,7 +299,8 @@ function loadHistory() {
     }
 
   } catch (error) {
-    console.error("History loading error:", error);
+    console.error("History error:", error);
+    conversation = [];
   }
 }
 
@@ -314,7 +322,28 @@ function addMessage(text, role) {
   return message;
 }
 
-// Send message to AI
+// New Chat
+function startNewChat() {
+  if (isSending) {
+    alert("Please wait until JABILLI finishes the current reply.");
+    return;
+  }
+
+  conversation = [];
+  chatVersion++;
+
+  localStorage.removeItem(STORAGE_KEY);
+
+  document.getElementById("chat").innerHTML = "";
+
+  document.getElementById("welcome").style.display = "block";
+
+  document.getElementById("userInput").value = "";
+
+  document.getElementById("userInput").focus();
+}
+
+// Send message
 async function sendMessage() {
   if (isSending) return;
 
@@ -327,6 +356,8 @@ async function sendMessage() {
 
   isSending = true;
   sendBtn.disabled = true;
+
+  const currentVersion = chatVersion;
 
   document.getElementById("welcome").style.display = "none";
 
@@ -347,11 +378,9 @@ async function sendMessage() {
   try {
     const response = await fetch(WORKER_URL, {
       method: "POST",
-
       headers: {
         "Content-Type": "application/json"
       },
-
       body: JSON.stringify({
         userId: userId,
         messages: conversation.slice(-20)
@@ -361,14 +390,15 @@ async function sendMessage() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(
-        data.error || data.message || "Server error"
-      );
+      throw new Error(data.error || "Server error");
     }
 
     if (typeof data.reply !== "string") {
-      throw new Error("Invalid response from server");
+      throw new Error("Invalid server response");
     }
+
+    // Ignore response if chat has changed
+    if (currentVersion !== chatVersion) return;
 
     loadingMessage.textContent = data.reply;
 
@@ -382,48 +412,36 @@ async function sendMessage() {
   } catch (error) {
     console.error("JABILLI error:", error);
 
-    loadingMessage.textContent =
-      "Sorry! JABILLI is temporarily unavailable. Please try again.";
-  }
+    if (currentVersion === chatVersion) {
+      loadingMessage.textContent =
+        "Sorry! JABILLI is temporarily unavailable. Please try again.";
+    }
 
-  isSending = false;
-  sendBtn.disabled = false;
-  input.focus();
+  } finally {
+    isSending = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
 }
 
-// Start a new chat without deleting D1 memories
-function startNewChat() {
-  if (
-    !confirm("Start a new chat? Old chat history will be cleared.")
-  ) {
-    return;
-  }
+// Button click events
+document.getElementById("newChatBtn")
+  .addEventListener("click", startNewChat);
 
-  conversation = [];
+document.getElementById("sendBtn")
+  .addEventListener("click", sendMessage);
 
-  localStorage.removeItem(STORAGE_KEY);
-
-  document.getElementById("chat").innerHTML = "";
-
-  document.getElementById("welcome").style.display = "block";
-
-  document.getElementById("userInput").value = "";
-
-  document.getElementById("userInput").focus();
-}
-
-// Send message using Enter key
-document.getElementById("userInput").addEventListener(
-  "keydown",
-  function(event) {
+// Enter key
+document.getElementById("userInput")
+  .addEventListener("keydown", function(event) {
     if (event.key === "Enter") {
       sendMessage();
     }
-  }
-);
+  });
 
-// Load previous chat when website opens
+// Start website
 loadHistory();
+
 </script>
 
 </body>
