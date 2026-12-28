@@ -1,6 +1,4 @@
 
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -174,6 +172,7 @@ footer {
   <input id="userInput"
     placeholder="Message JABILLI..."
     autocomplete="off">
+
   <button id="sendButton" onclick="sendMessage()">➤</button>
 </div>
 
@@ -194,7 +193,7 @@ function saveHistory() {
       JSON.stringify(conversation)
     );
   } catch (error) {
-    console.error("Could not save chat history:", error);
+    console.error("History save error:", error);
   }
 }
 
@@ -217,7 +216,7 @@ function loadHistory() {
       }
     }
   } catch (error) {
-    console.error("Could not load chat history:", error);
+    console.error("History load error:", error);
     conversation = [];
   }
 
@@ -244,6 +243,7 @@ async function sendMessage() {
   document.getElementById("welcome").style.display = "none";
 
   addMessage(message, "user");
+
   input.value = "";
   button.disabled = true;
 
@@ -268,14 +268,32 @@ async function sendMessage() {
       })
     });
 
-    const data = await response.json();
+    // Read the response safely
+    const rawResponse = await response.text();
 
-    if (!response.ok) {
-      throw new Error(data.error || "Request failed.");
+    let data;
+
+    try {
+      data = JSON.parse(rawResponse);
+    } catch {
+      throw new Error(
+        "Invalid server response: " + rawResponse.slice(0, 300)
+      );
     }
 
-    if (!data.reply) {
-      throw new Error("No reply received.");
+    // Show actual server error
+    if (!response.ok) {
+      throw new Error(
+        data.details ||
+        data.error ||
+        "HTTP error: " + response.status
+      );
+    }
+
+    if (!data.reply || typeof data.reply !== "string") {
+      throw new Error(
+        "Server did not return a valid reply."
+      );
     }
 
     loading.remove();
@@ -284,7 +302,10 @@ async function sendMessage() {
 
     conversation = [
       ...pendingConversation,
-      { role: "assistant", content: data.reply }
+      {
+        role: "assistant",
+        content: data.reply
+      }
     ];
 
     saveHistory();
@@ -292,12 +313,13 @@ async function sendMessage() {
   } catch (error) {
     loading.remove();
 
+    console.error("JABILLI ERROR:", error);
+
+    // Temporary debugging message
     addMessage(
-      "Sorry! JABILLI is temporarily unavailable. Please try again.",
+      "JABILLI ERROR:\n" + error.message,
       "bot"
     );
-
-    console.error("JABILLI error:", error);
 
   } finally {
     button.disabled = false;
