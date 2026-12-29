@@ -452,7 +452,13 @@ button, input {
 
   </main>
 </div>
-
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("JABILLI PWA Ready"))
+      .catch(error => console.error("PWA Error:", error));
+  });
+}
 <script>
 /* CONFIGURATION */
 
